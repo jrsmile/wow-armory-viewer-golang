@@ -26,6 +26,9 @@ import (
 	"github.com/jrsmile/armory/internal/viewer"
 )
 
+// defaultURL is shown by "open" when no character source is given.
+const defaultURL = "https://worldofwarcraft.blizzard.com/de-de/worldsoul/eu/armory/character/onyxia/taddie"
+
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -196,6 +199,9 @@ All models, textures and DB2 tables come straight from the Blizzard CDN.`)
 				printWarnings(scene)
 			}
 			return scene, err
+		}
+		if *url == "" && *id == 0 && *appearanceFile == "" {
+			config.URL = defaultURL
 		}
 		switch {
 		case *id != 0:

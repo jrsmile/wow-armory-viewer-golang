@@ -1,3 +1,5 @@
+//go:build !android
+
 package viewer
 
 import "github.com/ebitengine/purego"

@@ -1,4 +1,4 @@
-.PHONY: build build-windows windows windows-runtime test check smoke
+.PHONY: build build-windows windows windows-runtime android test check smoke
 
 SDL2_VERSION := 2.32.10
 SDL2_WINDOWS_ARCHIVE := build/SDL2-$(SDL2_VERSION)-win32-x64.zip
@@ -14,6 +14,9 @@ windows: build-windows
 build-windows: windows-runtime
 	mkdir -p build
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o build/armory-windows-amd64.exe ./cmd/armory
+
+android:
+	./android/build.sh
 
 $(SDL2_WINDOWS_ARCHIVE):
 	mkdir -p build

@@ -307,3 +307,13 @@ Armory URL -> /appearance JSON (race, sex, customization choices, transmogs)
 
 World of Warcraft and game assets belong to Blizzard Entertainment.
 Use only assets you are authorized to access, subject to Blizzard's terms.
+
+## Android (12+)
+
+`make android` builds `build/armory-android.apk` (minSdk 31, arm64-v8a and
+x86_64) with SDL2's Java activity, the viewer on OpenGL ES 3.0, and the Go code
+as a c-shared library. It needs JDK 17, the Android SDK (platform 34,
+build-tools 34.0.0) and NDK 27 under `~/Android/Sdk`. The APK is signed with
+the debug key; install with `adb install build/armory-android.apk`. Touch
+drag rotates, pinch zooms. `open` without a source loads the default
+character, Taddie (Onyxia, EU).

@@ -405,6 +405,7 @@ out vec4 color;
 void main(){color=texture(diffuse,uv);}`
 
 func (g gl) program(vertex, fragment string) (uint32, error) {
+	vertex, fragment = shaderSource(vertex), shaderSource(fragment)
 	program := g.createProgram()
 	for _, source := range []struct {
 		kind  uint32
@@ -613,7 +614,7 @@ func Run(config Config) error {
 		return fmt.Errorf("SDL initialization: %s", cString(s.getError()))
 	}
 	defer s.quit()
-	for _, attribute := range [][2]int32{{17, 3}, {18, 3}, {21, 1}, {5, 1}, {6, 24}} {
+	for _, attribute := range glAttributes {
 		if s.glSetAttribute(attribute[0], attribute[1]) != 0 {
 			return fmt.Errorf("OpenGL attributes: %s", cString(s.getError()))
 		}
@@ -741,8 +742,10 @@ func Run(config Config) error {
 		input = config.URL
 		lookup(input)
 	}
-	s.startTextInput()
-	defer s.stopTextInput()
+	if !touchOnly || config.URL == "" {
+		s.startTextInput()
+		defer s.stopTextInput()
+	}
 	var drag mouseDrag
 	defer drag.stop(s.relativeMouseMode)
 	var pauseStart time.Time
@@ -754,6 +757,10 @@ func Run(config Config) error {
 			kind := modelEndian(event[:4])
 			if kind == 0x100 {
 				return nil
+			}
+			if kind == 0x802 && current != nil && !showUI { // SDL_MULTIGESTURE: pinch to zoom
+				pinch := math.Float32frombits(modelEndian(event[20:24]))
+				zoom = min(4, max(0.3, zoom-pinch*3))
 			}
 			if kind == 0x303 && showUI {
 				text := string(event[12:44])
