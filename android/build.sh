@@ -57,14 +57,16 @@ cp "$WORK/dex/classes.dex" "$WORK/apk/"
 
 "$BT/zipalign" -f -p 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
 KEYSTORE=${ARMORY_KEYSTORE:-$HOME/.android/debug.keystore}
+KS_ALIAS=${ARMORY_KS_ALIAS:-androiddebugkey}
+KS_PASS=${ARMORY_KS_PASS:-android}
 if [ ! -f "$KEYSTORE" ]; then
 	mkdir -p "$(dirname "$KEYSTORE")"
-	"$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" -alias androiddebugkey \
-		-storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+	"$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" -alias "$KS_ALIAS" \
+		-storepass "$KS_PASS" -keypass "$KS_PASS" -keyalg RSA -keysize 2048 -validity 10000 \
 		-dname "CN=Android Debug,O=Android,C=US"
 fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey \
-	--ks-pass pass:android --key-pass pass:android \
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" \
+	--ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
 	--out "$ROOT/build/armory-android.apk" "$WORK/aligned.apk"
 "$BT/apksigner" verify "$ROOT/build/armory-android.apk"
 echo "built build/armory-android.apk"

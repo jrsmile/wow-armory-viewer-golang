@@ -1,0 +1,27 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits",
+        "releaseRules": [
+          { "breaking": true, "release": "major" },
+          { "type": "feat", "release": "minor" },
+          { "release": "patch" }
+        ]
+      }
+    ],
+    "@semantic-release/release-notes-generator",
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          { "path": "dist/armory-linux-amd64", "label": "Linux (amd64)" },
+          { "path": "dist/armory-windows-amd64.exe", "label": "Windows (amd64)" },
+          { "path": "dist/armory-android.apk", "label": "Android 12+ (APK)" }
+        ]
+      }
+    ]
+  ]
+}
